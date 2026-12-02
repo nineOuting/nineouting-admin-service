@@ -21,7 +21,11 @@ public record AdminProperties(
         List<String> allowedOrigins,
         int maxLoginFailures,
         Duration lockDuration,
-        Map<String, Database> databases) {
+        List<String> allowedIps,
+        String cloudfrontRangesUrl,
+        Map<String, Database> databases,
+        Database auditDatabase,
+        Services services) {
 
     private static final int MIN_SECRET_BYTES = 32;
 
@@ -39,6 +43,7 @@ public record AdminProperties(
         allowedOrigins = allowedOrigins == null ? List.of() : List.copyOf(allowedOrigins);
         maxLoginFailures = maxLoginFailures <= 0 ? 5 : maxLoginFailures;
         lockDuration = lockDuration == null ? Duration.ofMinutes(15) : lockDuration;
+        allowedIps = allowedIps == null ? List.of() : allowedIps.stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
         // 주소가 빈 DB는 뺀다. 순서는 설정 순서 그대로
         Map<String, Database> configured = new LinkedHashMap<>();
         if (databases != null) {
@@ -49,6 +54,10 @@ public record AdminProperties(
             });
         }
         databases = Collections.unmodifiableMap(configured);
+        // 감사 기록 DB가 비어 있으면 로그로만 남긴다 (로컬, 시험)
+        auditDatabase = auditDatabase == null || auditDatabase.url() == null || auditDatabase.url().isBlank()
+                ? null : auditDatabase;
+        services = services == null ? new Services(null, null, null, null) : services;
     }
 
     private static void require(String value, String name) {
@@ -64,6 +73,10 @@ public record AdminProperties(
         public String toString() {
             return "Database[url=" + url + ", username=" + username + "]";
         }
+    }
+
+    /** 운영 조치(REQ-217), 빠른 작업(REQ-218)을 맡길 서비스 주소 (클러스터 안). 비어 있으면 그 기능은 쓸 수 없다 */
+    public record Services(String meetingUrl, String minutesUrl, String userUrl, String workspaceUrl) {
     }
 
     @Override
