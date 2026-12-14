@@ -72,9 +72,9 @@ class Publish(unittest.TestCase):
             fake = p / 'docker'; fake.write_text(MOCK); fake.chmod(0o755)
             env = dict(os.environ, PATH=str(p) + os.pathsep + os.environ['PATH'], CASE=case,
                        MOCK_LOG=str(p / 'calls'), GITHUB_REPOSITORY='nineOuting/nineouting-admin-service',
-                       GITHUB_REF='refs/heads/dev', GITHUB_EVENT_NAME='push', EXPECTED_ACCOUNT='443845329525',
+                       GITHUB_REF='refs/heads/dev', GITHUB_EVENT_NAME='push', EXPECTED_ACCOUNT='377426330610',
                        AWS_REGION='ap-northeast-2', LOCAL_IMAGE='nineouting-verified:local',
-                       TARGET_IMAGE='443845329525.dkr.ecr.ap-northeast-2.amazonaws.com/nineouting-dev-admin',
+                       TARGET_IMAGE='377426330610.dkr.ecr.ap-northeast-2.amazonaws.com/nineouting-prod-admin',
                        GITHUB_SHA='1' * 40, GITHUB_RUN_ID='42', GITHUB_RUN_ATTEMPT='1',
                        GITHUB_OUTPUT=str(p / 'output'), GITHUB_STEP_SUMMARY=str(p / 'summary'))
             env.update(overrides or {})
